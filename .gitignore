@@ -1,0 +1,9 @@
+
+# project
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+logs/*.log
+.claude/settings.local.json
+.CLAUDE.md
