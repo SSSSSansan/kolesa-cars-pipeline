@@ -1,5 +1,22 @@
 # Kolesa.kz Cars — Data Pipeline
 
+## Table of contents
+
+1. [Project overview](#1-project-overview)
+2. [Website description](#2-website-description)
+3. [Project structure](#3-project-structure)
+4. [Tech stack](#4-tech-stack)
+5. [Setup](#5-setup)
+6. [How to run scraping](#6-how-to-run-scraping)
+7. [Raw data columns](#7-raw-data-columns)
+8. [Data notes for cleaning (B: Aray)](#8-data-notes-for-cleaning-b-aray)
+9. [Data cleaning](#9-data-cleaning)
+10. [Database schema](#10-database-schema)
+11. [How to run Airflow](#11-how-to-run-airflow)
+12. [Expected output](#12-expected-output)
+13. [Tests](#13-tests)
+14. [Team and roles](#14-team-and-roles)
+
 ## 1. Project overview
 
 An end-to-end mini data pipeline that collects used and new car listings from
@@ -70,35 +87,41 @@ All selectors are kept in one `SELECTORS` dict at the top of `src/scraper.py`.
 
 ## 3. Project structure
 
-Target layout; files owned by B and C are added in their branches.
-
 ```
 kolesa-cars-pipeline/
 ├── README.md
 ├── requirements.txt
-├── airflow_dag.py            # C: Aigerim
+├── airflow_dag.py              # C: Aigerim — Airflow DAG kolesa_cars_pipeline
 ├── sql/
-│   └── schema.sql            # C: Aigerim (table creation script)
+│   └── schema.sql              # C: Aigerim — table creation script
 ├── src/
 │   ├── __init__.py
-│   ├── config.py             # C: Aigerim (shared paths/constants)
-│   ├── scraper.py            # A: Saniya
-│   ├── cleaner.py            # B: Aray
-│   └── loader.py             # C: Aigerim
+│   ├── config.py               # C: Aigerim — shared paths and constants
+│   ├── scraper.py              # A: Saniya
+│   ├── cleaner.py              # B: Aray
+│   └── loader.py               # C: Aigerim
 ├── data/
-│   ├── raw/                  # scraper output (CSV, gitignored)
-│   ├── processed/            # cleaner output (CSV, gitignored)
-│   └── output.db             # SQLite3 database
-├── logs/                     # pipeline logs + saved Airflow run proof
+│   ├── raw/                    # scraper output (CSV, gitignored)
+│   ├── processed/              # cleaner output (CSV + cleaning report, gitignored)
+│   └── output.db               # SQLite3 database (committed)
+├── logs/
+│   ├── pipeline.log            # all pipeline steps of the Airflow runs
+│   ├── db_snapshot.txt         # DB snapshot written by the validate task
+│   ├── db_query.txt            # output of the SQL queries in screenshot 07
+│   └── airflow_run/            # task logs of one green Airflow run
+│       ├── scrape.log
+│       ├── clean.log
+│       ├── load.log
+│       └── validate.log
 ├── tests/
 │   ├── fixtures/
-│   │   └── cars_page.html    # trimmed real results page for offline tests
-│   ├── test_scraper.py       # A: Saniya
-│   ├── test_cleaner.py       # B: Aray
-│   ├── test_loader.py        # C: Aigerim
-│   └── test_dag.py           # C: Aigerim (skipped without Airflow)
+│   │   └── cars_page.html      # trimmed real results page for offline tests
+│   ├── test_scraper.py         # A: Saniya
+│   ├── test_cleaner.py         # B: Aray
+│   ├── test_loader.py          # C: Aigerim
+│   └── test_dag.py             # C: Aigerim (needs Airflow)
 └── docs/
-    └── screenshots/          # Airflow UI, task logs, DB queries
+    └── screenshots/            # Airflow UI and DB query screenshots (00–07)
 ```
 
 ## 4. Tech stack
@@ -108,7 +131,7 @@ kolesa-cars-pipeline/
 | Language | Python 3.10+ (developed on 3.12) |
 | Browser automation | Playwright (headless Chromium) |
 | HTML parsing | BeautifulSoup4 |
-| Data cleaning | pandas — *TODO (B: Aray)* |
+| Data cleaning | pandas (string parsing, de-duplication, nullable integer types) |
 | Storage | SQLite3 (`sqlite3` from the standard library) |
 | Orchestration | Apache Airflow 3 (TaskFlow API; the DAG also works on Airflow 2) |
 | Tests | pytest |
@@ -116,7 +139,7 @@ kolesa-cars-pipeline/
 ## 5. Setup
 
 ```bash
-git clone <repo-url>
+git clone https://github.com/SSSSSansan/kolesa-cars-pipeline.git
 cd kolesa-cars-pipeline
 
 python3 -m venv .venv
@@ -144,8 +167,8 @@ python -m src.scraper --max-pages 40 --log-file logs/scraper.log
 **Output:** `data/raw/listings_<YYYYMMDD_HHMMSS>.csv` (UTF-8).
 
 **How many rows to expect:** because of repeated listings (see section 2),
-each page gives about 12–20 new rows. A 40-page run produced **535 unique rows**
-in about 4–5 minutes.
+each page gives about 12–20 new rows. 40-page runs produced 535, 641, 559 and
+616 unique rows; one run takes about 4–5 minutes.
 
 **Exit code:** `0` on success. A page that keeps failing after 3 retries is
 skipped, and a captcha stops the run early. If the run ends with fewer than
@@ -203,9 +226,80 @@ Facts found while auditing a 40-page run (535 unique rows):
 
 ## 9. Data cleaning
 
-> **TODO (B: Aray):** cleaning steps (duplicates, missing values, text
-> normalization, type conversion, validation), row counts before/after each
-> step, how to run `src/cleaner.py`.
+`src/cleaner.py` (pandas) turns the raw CSV into `data/processed/listings_clean.csv`
+and writes a per-step report next to it (`listings_clean_report.md`).
+
+**How to run:**
+
+```bash
+python -m src.cleaner                                  # newest data/raw/listings_*.csv -> data/processed/listings_clean.csv
+python -m src.cleaner --in-path <raw.csv> --out-path <clean.csv>
+```
+
+From Python: `run_cleaner(in_path, out_path) -> str` (returns the output path).
+
+**Steps** (in the order they run):
+
+| # | Step | What it does |
+|---|---|---|
+| 0 | Read + check | Reads every column as a string; raises `ValueError` if a raw column is missing |
+| 1 | Text normalization | Every raw value: Unicode NFKC, non-breaking spaces → spaces, whitespace collapsed, trimmed |
+| 2 | Duplicates by key | Drops rows with an empty `listing_id`, then duplicate `listing_id` (keeps the first) |
+| 3 | Parsing and type conversion | See the table below |
+| 4 | Missing values | Drops rows without `price_kzt`, `brand`, `model` or `scraped_at`, and rows with an empty `url`; optional fields stay NULL |
+| 5 | Range validation | Drops rows with `price_kzt < 100 000`; out-of-range year, engine volume and mileage become NULL (see below) |
+| 6 | Near-duplicates | Drops repeated `url`, then rows with the same `title` + `price_kzt` + `city` + `description_raw` |
+| 7 | Final types | `year`, `price_kzt`, `mileage_km`, `views` → nullable integer (`Int64`); `engine_volume_l` → float |
+| 8 | Minimum size | Raises `ValueError` if fewer than 200 rows remain |
+
+**Parsing rules:**
+
+| Clean column | Source | Rule |
+|---|---|---|
+| `price_kzt` | `price_raw` | digits only (`4 700 000 ₸` → `4700000`); empty or 0 → NULL |
+| `brand`, `model` | `title` | brand from a list of known brands, longest match first (`Land Rover`, `Mercedes-Benz`, `ВАЗ (Lada)` → `Lada`); unknown brand → first word; the rest is the model |
+| `city` | `city` | spelling aliases unified (`Алма-Ата` → `Алматы`, `Нур-Султан` → `Астана`, Latin spellings → Cyrillic) |
+| `year` | `description_raw` | `<YYYY> г.` in the first two tokens only; must be 1960 … (latest scrape year + 1), else NULL |
+| `condition`, `body_type` | `description_raw` | `новый` / `Б/у` → `new` / `used`; body → English (`седан` → `sedan`, `внедорожник` → `suv`, … 13 types) |
+| `engine_volume_l` | `description_raw` | `1.6 л` → `1.6`; must be 0.2 … 10 L, else NULL |
+| `fuel_type` | `description_raw` | `бензин` → `petrol`, `дизель` → `diesel`, `газ`, `газ-бензин`, `гибрид`, `электричество` → `gas`, `petrol_gas`, `hybrid`, `electric` |
+| `transmission` | `description_raw` | `КПП автомат / механика / вариатор / робот` → `automatic` / `manual` / `cvt` / `robot` |
+| `mileage_km` | `description_raw` | `с пробегом 163 000 км` or `2 км` → integer; above 1 500 000 km → NULL |
+| `views` | `views_raw` | digits only (`400+` → `400`) |
+| `scraped_at` | `scraped_at` | ISO datetime `YYYY-MM-DDTHH:MM:SS` |
+| `posted_date` | — | always NULL (see section 8) |
+
+Description tokens are recognised by their shape, not by position, so missing
+parts (no engine for electric cars, no mileage for new cars) do not shift the
+other fields. When a description ends with `...`, its last (cut) token is ignored.
+
+**Clean columns (16):** `listing_id`, `url`, `brand`, `model`, `year`,
+`price_kzt`, `city`, `mileage_km`, `engine_volume_l`, `fuel_type`,
+`transmission`, `body_type`, `posted_date`, `scraped_at`, `condition`, `views`.
+
+**Result of the latest Airflow run** (`logs/airflow_run/clean.log`):
+
+| Step | Rows after step |
+|---|---|
+| loaded | 616 |
+| drop empty listing_id | 616 |
+| drop duplicate listing_id | 616 |
+| drop missing price/brand/model/scraped_at | 616 |
+| drop empty url | 616 |
+| drop price < 100000 | 616 |
+| drop near-duplicates | 616 |
+
+`Cleaned: 616 -> 616 rows`. No rows were removed because the scraper already
+de-duplicates by `listing_id` and the raw data had no empty values. NULL counts
+in the clean data: `year` 1, `mileage_km` 181, `engine_volume_l` 8,
+`posted_date` 616.
+
+**Known limitations:**
+- Placeholder mileages below the 1 500 000 km limit are kept: `data/output.db`
+  contains 2 listings with `999999` km and 1 with `900000` km.
+- There is no upper price limit; only prices below 100 000 KZT are dropped.
+- An unknown brand falls back to the first word of the title.
+- `posted_date` is always NULL (the site shows only the bump date).
 
 ## 10. Database schema
 
@@ -314,6 +408,9 @@ pip install -r requirements.txt
 python -m playwright install --with-deps chromium     # browser + Linux libraries for headless mode
 ```
 
+On macOS skip the `apt` line and use `python -m playwright install chromium`.
+The project was run with Airflow 3.4.0 on Python 3.12.
+
 **Register the DAG and start Airflow:**
 
 ```bash
@@ -325,12 +422,25 @@ airflow standalone
 
 `airflow standalone` creates the metadata DB, starts the scheduler and the web
 UI on <http://localhost:8080> and prints the `admin` password (it is also saved
-in `$AIRFLOW_HOME/simple_auth_manager_passwords.json.generated`).
+in `$AIRFLOW_HOME/simple_auth_manager_passwords.json.generated`; never commit
+this file).
+
+**Hide the Airflow example DAGs (optional).** After the first start, set
+`load_examples = False` in `$AIRFLOW_HOME/airflow.cfg` (section `[core]`) and
+restart, otherwise the UI lists about 100 example DAGs. On a fresh setup you can
+also reset the metadata DB with `airflow db reset -y` to remove already loaded
+examples.
 
 **Run the DAG:**
 1. Open the UI, find `kolesa_cars_pipeline`, switch it **on** (unpause).
 2. Press **Trigger** (or in a second terminal: `airflow dags trigger kolesa_cars_pipeline`).
-3. Wait ~5–6 minutes until all four tasks are green.
+3. Wait ~5–6 minutes per run until all four tasks are green.
+
+Note: when the DAG is unpaused, Airflow immediately creates the scheduled run
+for the latest `@daily` interval (`scheduled__<date>`). Together with a manual
+trigger this gives **two runs in a row**; because of `max_active_runs=1` the
+manual run waits in the queue until the scheduled one finishes (about 10 minutes
+in total).
 
 Quick check without the scheduler (one process, logs in the terminal):
 `airflow dags test kolesa_cars_pipeline`.
@@ -341,15 +451,19 @@ Quick check without the scheduler (one process, logs in the terminal):
 - in the repo: `logs/pipeline.log` (all steps) and `logs/db_snapshot.txt`.
 
 **Saving the proof** (committed to the repo): copy the four task logs of the
-green run into `logs/airflow_run/`, and put screenshots of the green run (Grid
-view), of each task log and of a SQL query on `data/output.db` into
-`docs/screenshots/`.
+green run into `logs/airflow_run/`, and put screenshots of the green run, of
+the task logs and of a SQL query on `data/output.db` into `docs/screenshots/`.
+`ls -dt` picks the newest run by time (a plain `ls | tail -1` would sort
+`scheduled__…` after `manual__…` alphabetically):
 
 ```bash
-RUN_DIR=$(ls -d "$AIRFLOW_HOME"/logs/dag_id=kolesa_cars_pipeline/run_id=* | tail -1)
+RUN_DIR=$(ls -dt "$AIRFLOW_HOME"/logs/dag_id=kolesa_cars_pipeline/run_id=* | head -1)
 mkdir -p logs/airflow_run
 for t in scrape clean load validate; do cp "$RUN_DIR/task_id=$t/"attempt=*.log "logs/airflow_run/$t.log"; done
 ```
+
+The task logs contain absolute paths of the machine; replace them (for example
+with `<repo>`) before committing.
 
 ## 12. Expected output
 
@@ -362,7 +476,48 @@ listing_id,url,title,price_raw,city,description_raw,date_raw,views_raw,scraped_a
 224269740,https://kolesa.kz/a/show/224269740,Haval M6 Comfort 1.5T MT,7 590 000 ₸,Костанай,"2026 г., новый кроссовер, 1.5 л, бензин, КПП механика, дневные ходовые огни, велюр, аудиосистема, bluetooth, климат-ко...",30 ноября,21,2026-11-30T10:35:06
 ```
 
-**Scraper log of a successful run** (short 2-page run; paths shortened):
+**Key log lines of the latest successful Airflow run**
+(`manual__2026-11-30T14:31:10.796209+00:00`, from `logs/airflow_run/*.log`):
+
+```text
+=== STEP 1/4 scrape: https://kolesa.kz/cars/, max_pages=40 ===
+Scraper finished OK: 616 rows, 40 pages, 2 pages with 0 new rows, stop reason: max_pages reached
+=== STEP 2/4 clean: <repo>/data/raw/listings_20261130_193556.csv ===
+Cleaned: 616 -> 616 rows
+=== STEP 3/4 load: <repo>/data/processed/listings_clean.csv -> <repo>/data/output.db ===
+Loaded 616 rows into car_listings (303 inserted, 313 updated, 0 rejected); table now has 1237 rows
+=== STEP 4/4 validate ===
+Rows loaded in this run: 616; rows in car_listings: 1237
+Pipeline finished OK: run_id=manual__2026-11-30T14:31:10.796209+00:00, scraped=616, cleaned=616, loaded=616, table total=1237
+```
+
+The line `Pipeline finished OK` appears only if all four steps succeeded.
+`313 updated` shows the idempotent UPSERT: listings already loaded by an
+earlier run were updated, not duplicated.
+
+**Database** `data/output.db` after three successful runs
+(`logs/db_snapshot.txt`, written by the `validate` task):
+
+```text
+-- Rows in car_listings
+1237
+
+-- Last 5 pipeline runs
+run_id | status | rows_scraped | rows_after_cleaning | rows_loaded | rows_inserted | rows_updated
+manual__2026-11-30T14:31:10.796209+00:00 | success | 616 | 616 | 616 | 303 | 313
+scheduled__2026-11-30T00:00:00+00:00     | success | 559 | 559 | 559 | 293 | 266
+manual__2026-11-30T14:26:26.293061+00:00 | success | 641 | 641 | 641 | 641 | 0
+
+-- Top 10 brands (brand | n | avg_price_kzt)
+Toyota | 218 | 13790949
+Hyundai | 111 | 10457279
+Mercedes-Benz | 87 | 16756420
+Kia | 76 | 10704342
+Lada | 72 | 2775277
+...
+```
+
+**Scraper log of a short standalone run** (`--max-pages 2 --min-rows 10`):
 
 ```text
 2026-11-30 10:42:23,440 INFO __main__: Starting scraper: max_pages=2, min_rows=10, output=<repo>/data/raw/listings_20261130_104223.csv
@@ -372,46 +527,56 @@ listing_id,url,title,price_raw,city,description_raw,date_raw,views_raw,scraped_a
 2026-11-30 10:42:41,574 INFO __main__: Scraper finished OK: 29 rows, 2 pages, 0 pages with 0 new rows, stop reason: max_pages reached
 ```
 
-The last line `Scraper finished OK: …` is the proof that the scraping stage
-completed. A failed run ends with an error instead, for example:
+A failed scraper run ends with an error instead, for example:
 
 ```text
 RuntimeError: Scraper FAILED: 20 rows < min_rows=1000 (pages ok: 1, stop reason: max_pages reached)
 ```
 
-**Database** `data/output.db` after one run (output of `python -m src.loader --report`):
+### Proof of a successful Airflow run
 
-```text
--- Rows in car_listings
-535
+Three runs of `kolesa_cars_pipeline` finished with all four tasks green: the
+`airflow dags test` run, the scheduled run and a manual run. Task logs of the
+manual run `manual__2026-11-30T14:31:10.796209+00:00`:
+[`scrape.log`](logs/airflow_run/scrape.log),
+[`clean.log`](logs/airflow_run/clean.log),
+[`load.log`](logs/airflow_run/load.log),
+[`validate.log`](logs/airflow_run/validate.log);
+all steps of all runs: [`logs/pipeline.log`](logs/pipeline.log);
+database snapshot: [`logs/db_snapshot.txt`](logs/db_snapshot.txt);
+SQL query output: [`logs/db_query.txt`](logs/db_query.txt).
 
--- Top 10 brands (brand | n | avg_price_kzt)
-Toyota | 67 | 19490689
-Hyundai | 54 | 10856122
-Kia | 44 | 9647027
-Zeekr | 27 | 51537037
-Chevrolet | 26 | 9546153
-...
-```
+**Dashboard:** 3 successful runs, 0 failed, all components healthy.
 
-A second run on the same data gives `0 inserted, 535 updated` and the table
-still has 535 rows (idempotent load).
+![Airflow dashboard](docs/screenshots/00_dashboard.png)
 
-**Pipeline log of a successful DAG run** (`logs/pipeline.log`, shortened):
+**DAG grid:** 3 runs × 4 tasks, all green; schedule `0 0 * * *` (`@daily`), owner `kolesa-team`.
 
-```text
-INFO kolesa_pipeline: === STEP 1/4 scrape: https://kolesa.kz/cars/, max_pages=40 ===
-INFO src.scraper: Scraper finished OK: 535 rows, 40 pages, ...
-INFO kolesa_pipeline: Scraped 535 rows -> <repo>/data/raw/listings_<timestamp>.csv
-INFO kolesa_pipeline: === STEP 2/4 clean: <repo>/data/raw/listings_<timestamp>.csv ===
-INFO src.cleaner: Cleaned: 535 -> 535 rows
-INFO kolesa_pipeline: === STEP 3/4 load: <repo>/data/processed/listings_clean.csv -> <repo>/data/output.db ===
-INFO src.loader: Loaded 535 rows into car_listings (535 inserted, 0 updated, 0 rejected); table now has 535 rows
-INFO kolesa_pipeline: === STEP 4/4 validate ===
-INFO kolesa_pipeline: Pipeline finished OK: run_id=manual__..., scraped=535, cleaned=535, loaded=535, table total=535
-```
+![DAG grid](docs/screenshots/01_dag_grid_success.png)
 
-The last line `Pipeline finished OK` appears only if all four steps succeeded.
+**DAG graph:** `scrape → clean → load → validate`.
+
+![DAG graph](docs/screenshots/02_dag_graph.png)
+
+**DAG code:** `retries`, `retry_delay`, `schedule="@daily"`, `catchup=False`.
+
+![DAG code](docs/screenshots/03_dag_code.png)
+
+**Runs list:** 3 successful runs (the "triggered by" column is blurred).
+
+![Runs list](docs/screenshots/04_runs_list.png)
+
+**scrape task log:** `Scraper finished OK: 616 rows, 40 pages …`.
+
+![scrape log](docs/screenshots/05_log_scrape.png)
+
+**validate task log:** `Pipeline finished OK: … table total=1237`.
+
+![validate log](docs/screenshots/06_log_validate.png)
+
+**SQL query output** on `data/output.db` (rendered from `logs/db_query.txt`).
+
+![DB query](docs/screenshots/07_db_query.png)
 
 ## 13. Tests
 
@@ -419,20 +584,27 @@ The last line `Pipeline finished OK` appears only if all four steps succeeded.
 python -m pytest tests/ -q
 ```
 
-The scraper tests run offline: parsing is checked on a saved, trimmed copy of a
-real results page (`tests/fixtures/cars_page.html`), and `run_scraper` is
-checked with a fake browser (success, too few rows, captcha).
+Current result without Airflow installed: **67 passed, 1 skipped**
+(12 scraper tests, 39 cleaner tests, 16 loader tests; `tests/test_dag.py` is
+skipped because it needs Airflow).
 
-The loader tests use a temporary database: schema and indexes are created,
-loading twice gives the same row count, changed prices are updated, invalid
-rows are rejected, and a `pipeline_runs` row is written. `tests/test_dag.py`
-checks the DAG structure (tasks, order, `@daily`, retries); it is skipped where
-Airflow is not installed.
+- **Scraper:** parsing is checked offline on a saved, trimmed copy of a real
+  results page (`tests/fixtures/cars_page.html`); `run_scraper` is checked with
+  a fake browser (success, too few rows, captcha).
+- **Cleaner:** parametrized tests for every parser (price, title, description,
+  views, city, text normalization), dropping bad and duplicate rows, missing
+  columns, too few rows and an end-to-end `run_cleaner` on a temporary file.
+- **Loader:** uses a temporary database: schema and indexes are created,
+  loading twice gives the same row count, changed prices are updated, invalid
+  rows are rejected, and a `pipeline_runs` row is written.
+- **DAG:** `tests/test_dag.py` checks the tasks, their order, `@daily`,
+  `catchup=False` and retries. Run it inside the Airflow environment:
+  `.venv-airflow/bin/python -m pytest tests/test_dag.py -q`.
 
 ## 14. Team and roles
 
 | Letter | Name | Responsibility | Files |
 |---|---|---|---|
-| A | Saniya | Scraping: website research, Playwright scraper, raw data | `src/scraper.py`, `tests/test_scraper.py`, `tests/fixtures/cars_page.html`, `data/raw/` |
-| B | Aray | Cleaning: duplicates, missing values, normalization, type conversion | `src/cleaner.py`, `tests/test_cleaner.py`, `data/processed/` |
-| C | Aigerim | Database and Airflow: schema, loader, DAG, run proof | `sql/schema.sql`, `src/config.py`, `src/loader.py`, `airflow_dag.py`, `tests/test_loader.py`, `data/output.db`, `logs/`, `docs/screenshots/` |
+| A | Saniya | Scraping: website research, Playwright scraper, raw data, Airflow run proof (task logs, screenshots) | `src/scraper.py`, `tests/test_scraper.py`, `tests/fixtures/cars_page.html`, `data/raw/`, `logs/airflow_run/`, `docs/screenshots/` |
+| B | Aray | Cleaning: duplicates, missing values, text normalization, type conversion, validation | `src/cleaner.py`, `tests/test_cleaner.py`, `data/processed/` |
+| C | Aigerim | Database and Airflow: schema, loader, DAG, configuration | `sql/schema.sql`, `src/config.py`, `src/loader.py`, `airflow_dag.py`, `tests/test_loader.py`, `tests/test_dag.py`, `data/output.db` |

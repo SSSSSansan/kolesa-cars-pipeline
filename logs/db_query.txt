@@ -1,0 +1,9 @@
+$ sqlite3 data/output.db "SELECT COUNT(*) FROM car_listings;"
+1237
+
+$ sqlite3 data/output.db "SELECT brand, model, year, price_kzt, city FROM car_listings LIMIT 5;"
+BMW|X5|2015|17900000|Алматы
+Lexus|RX 300|1999|5600000|Алматы
+Hyundai|Sonata|2022|10850000|Шымкент
+Honda|Accord|2008|3800000|Алматы
+Mitsubishi|Space Wagon|1997|2100000|Шымкент
