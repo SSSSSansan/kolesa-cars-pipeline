@@ -7,3 +7,10 @@ data/processed/*
 logs/*.log
 .claude/settings.local.json
 .CLAUDE.md
+# local-only LLM context
+CLAUDE.md
+PROJECT_CONTEXT.md
+.claude/
+
+.venv/
+venv/
