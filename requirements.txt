@@ -1,11 +1,11 @@
-# Role A: scraping (after install run: python -m playwright install chromium)
+# A (Saniya): scraping (after install run: python -m playwright install chromium)
 playwright==1.65.2
 beautifulsoup4==4.15.0
 
-# Role B: cleaning
+# B (Aray): cleaning
 pandas>=2.2
 
-# Role C: storage uses sqlite3 from the standard library (nothing to install).
+# C (Aigerim): storage uses sqlite3 from the standard library (nothing to install).
 # Apache Airflow is installed separately with its constraints file,
 # see README "How to run Airflow" (it does not run natively on Windows).
 

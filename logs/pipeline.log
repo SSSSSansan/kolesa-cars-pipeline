@@ -1,0 +1,216 @@
+2026-11-30 19:26:27,974 INFO kolesa_pipeline: === STEP 1/4 scrape: https://kolesa.kz/cars/, max_pages=40 ===
+2026-11-30 19:26:27,974 INFO src.scraper: Starting scraper: max_pages=40, min_rows=200, output=<repo>/data/raw/listings_20261130_192627.csv
+2026-11-30 19:26:33,722 INFO src.scraper: Page 1: 20 cards, 20 new, total 20
+2026-11-30 19:26:41,788 INFO src.scraper: Page 2: 20 cards, 14 new, total 34
+2026-11-30 19:26:47,940 INFO src.scraper: Page 3: 20 cards, 15 new, total 49
+2026-11-30 19:26:54,894 INFO src.scraper: Page 4: 20 cards, 13 new, total 62
+2026-11-30 19:27:01,975 INFO src.scraper: Page 5: 20 cards, 17 new, total 79
+2026-11-30 19:27:07,420 INFO src.scraper: Page 6: 20 cards, 19 new, total 98
+2026-11-30 19:27:12,405 INFO src.scraper: Page 7: 20 cards, 20 new, total 118
+2026-11-30 19:27:17,823 INFO src.scraper: Page 8: 20 cards, 18 new, total 136
+2026-11-30 19:27:24,171 INFO src.scraper: Page 9: 20 cards, 15 new, total 151
+2026-11-30 19:27:31,500 INFO src.scraper: Page 10: 20 cards, 11 new, total 162
+2026-11-30 19:27:37,270 INFO src.scraper: Page 11: 20 cards, 20 new, total 182
+2026-11-30 19:27:42,736 INFO src.scraper: Page 12: 20 cards, 15 new, total 197
+2026-11-30 19:27:49,157 INFO src.scraper: Page 13: 20 cards, 14 new, total 211
+2026-11-30 19:27:55,513 INFO src.scraper: Page 14: 20 cards, 14 new, total 225
+2026-11-30 19:28:01,798 INFO src.scraper: Page 15: 20 cards, 15 new, total 240
+2026-11-30 19:28:09,501 INFO src.scraper: Page 16: 20 cards, 18 new, total 258
+2026-11-30 19:28:16,198 INFO src.scraper: Page 17: 20 cards, 19 new, total 277
+2026-11-30 19:28:22,355 INFO src.scraper: Page 18: 20 cards, 19 new, total 296
+2026-11-30 19:28:29,750 INFO src.scraper: Page 19: 20 cards, 20 new, total 316
+2026-11-30 19:28:37,257 INFO src.scraper: Page 20: 20 cards, 20 new, total 336
+2026-11-30 19:28:43,825 INFO src.scraper: Page 21: 20 cards, 20 new, total 356
+2026-11-30 19:28:49,400 INFO src.scraper: Page 22: 20 cards, 20 new, total 376
+2026-11-30 19:28:55,335 INFO src.scraper: Page 23: 20 cards, 19 new, total 395
+2026-11-30 19:29:02,338 INFO src.scraper: Page 24: 20 cards, 20 new, total 415
+2026-11-30 19:29:09,026 INFO src.scraper: Page 25: 20 cards, 20 new, total 435
+2026-11-30 19:29:16,010 INFO src.scraper: Page 26: 20 cards, 18 new, total 453
+2026-11-30 19:29:24,128 INFO src.scraper: Page 27: 20 cards, 17 new, total 470
+2026-11-30 19:29:30,820 INFO src.scraper: Page 28: 20 cards, 19 new, total 489
+2026-11-30 19:29:37,050 INFO src.scraper: Page 29: 20 cards, 19 new, total 508
+2026-11-30 19:29:43,327 INFO src.scraper: Page 30: 20 cards, 17 new, total 525
+2026-11-30 19:29:49,957 INFO src.scraper: Page 31: 20 cards, 17 new, total 542
+2026-11-30 19:29:56,757 INFO src.scraper: Page 32: 20 cards, 19 new, total 561
+2026-11-30 19:30:03,081 INFO src.scraper: Page 33: 20 cards, 20 new, total 581
+2026-11-30 19:30:09,341 INFO src.scraper: Page 34: 20 cards, 20 new, total 601
+2026-11-30 19:30:16,039 INFO src.scraper: Page 35: 20 cards, 20 new, total 621
+2026-11-30 19:30:22,546 INFO src.scraper: Page 36: 20 cards, 20 new, total 641
+2026-11-30 19:30:28,580 INFO src.scraper: Page 37: 20 cards, 0 new, total 641
+2026-11-30 19:30:34,734 INFO src.scraper: Page 38: 20 cards, 0 new, total 641
+2026-11-30 19:30:40,195 INFO src.scraper: Page 39: 20 cards, 0 new, total 641
+2026-11-30 19:30:47,558 INFO src.scraper: Page 40: 20 cards, 0 new, total 641
+2026-11-30 19:30:47,606 INFO src.scraper: Scraped 641 rows -> <repo>/data/raw/listings_20261130_192627.csv
+2026-11-30 19:30:47,606 INFO src.scraper: Scraper finished OK: 641 rows, 40 pages, 4 pages with 0 new rows, stop reason: max_pages reached
+2026-11-30 19:30:47,607 INFO kolesa_pipeline: Scraped 641 rows -> <repo>/data/raw/listings_20261130_192627.csv
+2026-11-30 19:30:48,052 INFO kolesa_pipeline: === STEP 2/4 clean: <repo>/data/raw/listings_20261130_192627.csv ===
+2026-11-30 19:30:48,056 INFO src.cleaner: Read <repo>/data/raw/listings_20261130_192627.csv: shape (641, 9)
+2026-11-30 19:30:48,061 INFO src.cleaner: Step 'loaded': 641 rows
+2026-11-30 19:30:48,062 INFO src.cleaner: Empty values per raw column: none
+2026-11-30 19:30:48,062 INFO src.cleaner: Distinct date_raw values: ['30 ноября'] (bump date, posted_date stays NULL)
+2026-11-30 19:30:48,062 INFO src.cleaner: Step 'drop empty listing_id': 641 -> 641 rows (removed 0)
+2026-11-30 19:30:48,063 INFO src.cleaner: Step 'drop duplicate listing_id': 641 -> 641 rows (removed 0)
+2026-11-30 19:30:48,074 INFO src.cleaner: Step 'drop missing price/brand/model/scraped_at': 641 -> 641 rows (removed 0)
+2026-11-30 19:30:48,075 INFO src.cleaner: Step 'drop empty url': 641 -> 641 rows (removed 0)
+2026-11-30 19:30:48,075 INFO src.cleaner: Step 'drop price < 100000': 641 -> 641 rows (removed 0)
+2026-11-30 19:30:48,075 INFO src.cleaner: Step 'drop near-duplicates': 641 -> 641 rows (removed 0)
+2026-11-30 19:30:48,077 INFO src.cleaner: NULL counts in clean data: {'mileage_km': 156, 'engine_volume_l': 10, 'posted_date': 641}
+2026-11-30 19:30:48,079 INFO src.cleaner: Cleaned: 641 -> 641 rows
+2026-11-30 19:30:48,079 INFO src.cleaner: Saved clean CSV to <repo>/data/processed/listings_clean.csv
+2026-11-30 19:30:48,079 INFO kolesa_pipeline: Clean CSV ready: <repo>/data/processed/listings_clean.csv
+2026-11-30 19:30:48,114 INFO kolesa_pipeline: === STEP 3/4 load: <repo>/data/processed/listings_clean.csv -> <repo>/data/output.db ===
+2026-11-30 19:30:48,114 INFO src.loader: Starting loader: in=<repo>/data/processed/listings_clean.csv db=<repo>/data/output.db run_id=manual__2026-11-30T14:26:26.293061+00:00
+2026-11-30 19:30:48,116 INFO src.loader: Schema applied to <repo>/data/output.db
+2026-11-30 19:30:48,117 INFO src.loader: Read 641 rows from <repo>/data/processed/listings_clean.csv
+2026-11-30 19:30:48,122 INFO src.loader: Schema applied to <repo>/data/output.db
+2026-11-30 19:30:48,122 INFO src.loader: pipeline_runs: run_id=manual__2026-11-30T14:26:26.293061+00:00 status=success
+2026-11-30 19:30:48,122 INFO src.loader: Loaded 641 rows into car_listings (641 inserted, 0 updated, 0 rejected); table now has 641 rows
+2026-11-30 19:30:48,122 INFO kolesa_pipeline: Loaded 641 rows into car_listings
+2026-11-30 19:30:48,149 INFO kolesa_pipeline: === STEP 4/4 validate ===
+2026-11-30 19:30:48,150 INFO kolesa_pipeline: Rows loaded in this run: 641; rows in car_listings: 641
+2026-11-30 19:30:48,150 INFO kolesa_pipeline: DB snapshot saved to <repo>/logs/db_snapshot.txt
+2026-11-30 19:30:48,150 INFO kolesa_pipeline: Pipeline finished OK: run_id=manual__2026-11-30T14:26:26.293061+00:00, scraped=641, cleaned=641, loaded=641, table total=641
+2026-11-30 19:31:12,208 INFO kolesa_pipeline: === STEP 1/4 scrape: https://kolesa.kz/cars/, max_pages=40 ===
+2026-11-30 19:31:12,208 INFO src.scraper: Starting scraper: max_pages=40, min_rows=200, output=<repo>/data/raw/listings_20261130_193112.csv
+2026-11-30 19:31:19,811 INFO src.scraper: Page 1: 20 cards, 20 new, total 20
+2026-11-30 19:31:26,094 INFO src.scraper: Page 2: 20 cards, 8 new, total 28
+2026-11-30 19:31:32,618 INFO src.scraper: Page 3: 20 cards, 9 new, total 37
+2026-11-30 19:31:38,911 INFO src.scraper: Page 4: 20 cards, 12 new, total 49
+2026-11-30 19:31:45,650 INFO src.scraper: Page 5: 20 cards, 11 new, total 60
+2026-11-30 19:31:53,195 INFO src.scraper: Page 6: 20 cards, 14 new, total 74
+2026-11-30 19:31:59,663 INFO src.scraper: Page 7: 20 cards, 16 new, total 90
+2026-11-30 19:32:06,168 INFO src.scraper: Page 8: 20 cards, 14 new, total 104
+2026-11-30 19:32:12,906 INFO src.scraper: Page 9: 20 cards, 18 new, total 122
+2026-11-30 19:32:19,226 INFO src.scraper: Page 10: 20 cards, 12 new, total 134
+2026-11-30 19:32:25,958 INFO src.scraper: Page 11: 20 cards, 7 new, total 141
+2026-11-30 19:32:33,359 INFO src.scraper: Page 12: 20 cards, 6 new, total 147
+2026-11-30 19:32:39,128 INFO src.scraper: Page 13: 20 cards, 9 new, total 156
+2026-11-30 19:32:45,551 INFO src.scraper: Page 14: 20 cards, 12 new, total 168
+2026-11-30 19:32:52,755 INFO src.scraper: Page 15: 20 cards, 11 new, total 179
+2026-11-30 19:33:00,424 INFO src.scraper: Page 16: 20 cards, 13 new, total 192
+2026-11-30 19:33:08,102 INFO src.scraper: Page 17: 20 cards, 17 new, total 209
+2026-11-30 19:33:15,318 INFO src.scraper: Page 18: 20 cards, 20 new, total 229
+2026-11-30 19:33:21,399 INFO src.scraper: Page 19: 20 cards, 19 new, total 248
+2026-11-30 19:33:28,446 INFO src.scraper: Page 20: 20 cards, 17 new, total 265
+2026-11-30 19:33:36,244 INFO src.scraper: Page 21: 20 cards, 18 new, total 283
+2026-11-30 19:33:43,457 INFO src.scraper: Page 22: 20 cards, 20 new, total 303
+2026-11-30 19:33:50,313 INFO src.scraper: Page 23: 20 cards, 20 new, total 323
+2026-11-30 19:33:56,347 INFO src.scraper: Page 24: 20 cards, 20 new, total 343
+2026-11-30 19:34:04,160 INFO src.scraper: Page 25: 20 cards, 18 new, total 361
+2026-11-30 19:34:11,069 INFO src.scraper: Page 26: 20 cards, 17 new, total 378
+2026-11-30 19:34:18,373 INFO src.scraper: Page 27: 20 cards, 17 new, total 395
+2026-11-30 19:34:27,629 INFO src.scraper: Page 28: 20 cards, 17 new, total 412
+2026-11-30 19:34:33,471 INFO src.scraper: Page 29: 20 cards, 17 new, total 429
+2026-11-30 19:34:40,335 INFO src.scraper: Page 30: 20 cards, 18 new, total 447
+2026-11-30 19:34:48,900 INFO src.scraper: Page 31: 20 cards, 15 new, total 462
+2026-11-30 19:34:56,021 INFO src.scraper: Page 32: 20 cards, 19 new, total 481
+2026-11-30 19:35:03,404 INFO src.scraper: Page 33: 20 cards, 16 new, total 497
+2026-11-30 19:35:10,212 INFO src.scraper: Page 34: 20 cards, 20 new, total 517
+2026-11-30 19:35:16,784 INFO src.scraper: Page 35: 20 cards, 20 new, total 537
+2026-11-30 19:35:23,259 INFO src.scraper: Page 36: 20 cards, 18 new, total 555
+2026-11-30 19:35:29,279 INFO src.scraper: Page 37: 20 cards, 4 new, total 559
+2026-11-30 19:35:35,703 INFO src.scraper: Page 38: 20 cards, 0 new, total 559
+2026-11-30 19:35:42,667 INFO src.scraper: Page 39: 20 cards, 0 new, total 559
+2026-11-30 19:35:49,877 INFO src.scraper: Page 40: 20 cards, 0 new, total 559
+2026-11-30 19:35:49,942 INFO src.scraper: Scraped 559 rows -> <repo>/data/raw/listings_20261130_193112.csv
+2026-11-30 19:35:49,942 INFO src.scraper: Scraper finished OK: 559 rows, 40 pages, 3 pages with 0 new rows, stop reason: max_pages reached
+2026-11-30 19:35:49,943 INFO kolesa_pipeline: Scraped 559 rows -> <repo>/data/raw/listings_20261130_193112.csv
+2026-11-30 19:35:51,741 INFO kolesa_pipeline: === STEP 2/4 clean: <repo>/data/raw/listings_20261130_193112.csv ===
+2026-11-30 19:35:51,744 INFO src.cleaner: Read <repo>/data/raw/listings_20261130_193112.csv: shape (559, 9)
+2026-11-30 19:35:51,750 INFO src.cleaner: Step 'loaded': 559 rows
+2026-11-30 19:35:51,750 INFO src.cleaner: Empty values per raw column: none
+2026-11-30 19:35:51,751 INFO src.cleaner: Distinct date_raw values: ['30 ноября'] (bump date, posted_date stays NULL)
+2026-11-30 19:35:51,751 INFO src.cleaner: Step 'drop empty listing_id': 559 -> 559 rows (removed 0)
+2026-11-30 19:35:51,752 INFO src.cleaner: Step 'drop duplicate listing_id': 559 -> 559 rows (removed 0)
+2026-11-30 19:35:51,762 INFO src.cleaner: Step 'drop missing price/brand/model/scraped_at': 559 -> 559 rows (removed 0)
+2026-11-30 19:35:51,762 INFO src.cleaner: Step 'drop empty url': 559 -> 559 rows (removed 0)
+2026-11-30 19:35:51,762 INFO src.cleaner: Step 'drop price < 100000': 559 -> 559 rows (removed 0)
+2026-11-30 19:35:51,763 INFO src.cleaner: Step 'drop near-duplicates': 559 -> 559 rows (removed 0)
+2026-11-30 19:35:51,764 INFO src.cleaner: NULL counts in clean data: {'year': 1, 'mileage_km': 178, 'engine_volume_l': 5, 'posted_date': 559}
+2026-11-30 19:35:51,767 INFO src.cleaner: Cleaned: 559 -> 559 rows
+2026-11-30 19:35:51,767 INFO src.cleaner: Saved clean CSV to <repo>/data/processed/listings_clean.csv
+2026-11-30 19:35:51,768 INFO kolesa_pipeline: Clean CSV ready: <repo>/data/processed/listings_clean.csv
+2026-11-30 19:35:53,340 INFO kolesa_pipeline: === STEP 3/4 load: <repo>/data/processed/listings_clean.csv -> <repo>/data/output.db ===
+2026-11-30 19:35:53,340 INFO src.loader: Starting loader: in=<repo>/data/processed/listings_clean.csv db=<repo>/data/output.db run_id=scheduled__2026-11-30T00:00:00+00:00
+2026-11-30 19:35:53,341 INFO src.loader: Schema applied to <repo>/data/output.db
+2026-11-30 19:35:53,342 INFO src.loader: Read 559 rows from <repo>/data/processed/listings_clean.csv
+2026-11-30 19:35:53,352 INFO src.loader: Schema applied to <repo>/data/output.db
+2026-11-30 19:35:53,353 INFO src.loader: pipeline_runs: run_id=scheduled__2026-11-30T00:00:00+00:00 status=success
+2026-11-30 19:35:53,353 INFO src.loader: Loaded 559 rows into car_listings (293 inserted, 266 updated, 0 rejected); table now has 934 rows
+2026-11-30 19:35:53,353 INFO kolesa_pipeline: Loaded 559 rows into car_listings
+2026-11-30 19:35:54,267 INFO kolesa_pipeline: === STEP 4/4 validate ===
+2026-11-30 19:35:54,268 INFO kolesa_pipeline: Rows loaded in this run: 559; rows in car_listings: 934
+2026-11-30 19:35:54,268 INFO kolesa_pipeline: DB snapshot saved to <repo>/logs/db_snapshot.txt
+2026-11-30 19:35:54,268 INFO kolesa_pipeline: Pipeline finished OK: run_id=scheduled__2026-11-30T00:00:00+00:00, scraped=559, cleaned=559, loaded=559, table total=934
+2026-11-30 19:35:56,540 INFO kolesa_pipeline: === STEP 1/4 scrape: https://kolesa.kz/cars/, max_pages=40 ===
+2026-11-30 19:35:56,540 INFO src.scraper: Starting scraper: max_pages=40, min_rows=200, output=<repo>/data/raw/listings_20261130_193556.csv
+2026-11-30 19:36:02,922 INFO src.scraper: Page 1: 20 cards, 20 new, total 20
+2026-11-30 19:36:09,229 INFO src.scraper: Page 2: 20 cards, 10 new, total 30
+2026-11-30 19:36:16,303 INFO src.scraper: Page 3: 20 cards, 15 new, total 45
+2026-11-30 19:36:25,648 INFO src.scraper: Page 4: 20 cards, 12 new, total 57
+2026-11-30 19:36:33,157 INFO src.scraper: Page 5: 20 cards, 9 new, total 66
+2026-11-30 19:36:40,029 INFO src.scraper: Page 6: 20 cards, 14 new, total 80
+2026-11-30 19:36:46,418 INFO src.scraper: Page 7: 20 cards, 15 new, total 95
+2026-11-30 19:36:53,223 INFO src.scraper: Page 8: 20 cards, 20 new, total 115
+2026-11-30 19:37:00,774 INFO src.scraper: Page 9: 20 cards, 18 new, total 133
+2026-11-30 19:37:09,253 INFO src.scraper: Page 10: 20 cards, 7 new, total 140
+2026-11-30 19:37:17,017 INFO src.scraper: Page 11: 20 cards, 16 new, total 156
+2026-11-30 19:37:26,151 INFO src.scraper: Page 12: 20 cards, 13 new, total 169
+2026-11-30 19:37:35,798 INFO src.scraper: Page 13: 20 cards, 17 new, total 186
+2026-11-30 19:37:43,103 INFO src.scraper: Page 14: 20 cards, 9 new, total 195
+2026-11-30 19:37:49,368 INFO src.scraper: Page 15: 20 cards, 13 new, total 208
+2026-11-30 19:37:55,547 INFO src.scraper: Page 16: 20 cards, 11 new, total 219
+2026-11-30 19:38:02,783 INFO src.scraper: Page 17: 20 cards, 15 new, total 234
+2026-11-30 19:38:09,714 INFO src.scraper: Page 18: 20 cards, 19 new, total 253
+2026-11-30 19:38:16,417 INFO src.scraper: Page 19: 20 cards, 18 new, total 271
+2026-11-30 19:38:23,006 INFO src.scraper: Page 20: 20 cards, 18 new, total 289
+2026-11-30 19:38:30,718 INFO src.scraper: Page 21: 20 cards, 18 new, total 307
+2026-11-30 19:38:36,545 INFO src.scraper: Page 22: 20 cards, 18 new, total 325
+2026-11-30 19:38:42,907 INFO src.scraper: Page 23: 20 cards, 20 new, total 345
+2026-11-30 19:38:49,460 INFO src.scraper: Page 24: 20 cards, 20 new, total 365
+2026-11-30 19:38:54,626 INFO src.scraper: Page 25: 20 cards, 18 new, total 383
+2026-11-30 19:39:01,201 INFO src.scraper: Page 26: 20 cards, 20 new, total 403
+2026-11-30 19:39:07,998 INFO src.scraper: Page 27: 20 cards, 16 new, total 419
+2026-11-30 19:39:15,055 INFO src.scraper: Page 28: 20 cards, 18 new, total 437
+2026-11-30 19:39:20,445 INFO src.scraper: Page 29: 20 cards, 20 new, total 457
+2026-11-30 19:39:28,167 INFO src.scraper: Page 30: 20 cards, 15 new, total 472
+2026-11-30 19:39:35,735 INFO src.scraper: Page 31: 20 cards, 18 new, total 490
+2026-11-30 19:39:41,588 INFO src.scraper: Page 32: 20 cards, 19 new, total 509
+2026-11-30 19:39:47,092 INFO src.scraper: Page 33: 20 cards, 15 new, total 524
+2026-11-30 19:39:54,383 INFO src.scraper: Page 34: 20 cards, 18 new, total 542
+2026-11-30 19:40:03,757 INFO src.scraper: Page 35: 20 cards, 18 new, total 560
+2026-11-30 19:40:10,736 INFO src.scraper: Page 36: 20 cards, 20 new, total 580
+2026-11-30 19:40:15,730 INFO src.scraper: Page 37: 20 cards, 19 new, total 599
+2026-11-30 19:40:23,049 INFO src.scraper: Page 38: 20 cards, 17 new, total 616
+2026-11-30 19:40:28,879 INFO src.scraper: Page 39: 20 cards, 0 new, total 616
+2026-11-30 19:40:35,519 INFO src.scraper: Page 40: 20 cards, 0 new, total 616
+2026-11-30 19:40:35,585 INFO src.scraper: Scraped 616 rows -> <repo>/data/raw/listings_20261130_193556.csv
+2026-11-30 19:40:35,585 INFO src.scraper: Scraper finished OK: 616 rows, 40 pages, 2 pages with 0 new rows, stop reason: max_pages reached
+2026-11-30 19:40:35,586 INFO kolesa_pipeline: Scraped 616 rows -> <repo>/data/raw/listings_20261130_193556.csv
+2026-11-30 19:40:37,377 INFO kolesa_pipeline: === STEP 2/4 clean: <repo>/data/raw/listings_20261130_193556.csv ===
+2026-11-30 19:40:37,381 INFO src.cleaner: Read <repo>/data/raw/listings_20261130_193556.csv: shape (616, 9)
+2026-11-30 19:40:37,386 INFO src.cleaner: Step 'loaded': 616 rows
+2026-11-30 19:40:37,387 INFO src.cleaner: Empty values per raw column: none
+2026-11-30 19:40:37,387 INFO src.cleaner: Distinct date_raw values: ['30 ноября'] (bump date, posted_date stays NULL)
+2026-11-30 19:40:37,387 INFO src.cleaner: Step 'drop empty listing_id': 616 -> 616 rows (removed 0)
+2026-11-30 19:40:37,388 INFO src.cleaner: Step 'drop duplicate listing_id': 616 -> 616 rows (removed 0)
+2026-11-30 19:40:37,398 INFO src.cleaner: Step 'drop missing price/brand/model/scraped_at': 616 -> 616 rows (removed 0)
+2026-11-30 19:40:37,399 INFO src.cleaner: Step 'drop empty url': 616 -> 616 rows (removed 0)
+2026-11-30 19:40:37,399 INFO src.cleaner: Step 'drop price < 100000': 616 -> 616 rows (removed 0)
+2026-11-30 19:40:37,400 INFO src.cleaner: Step 'drop near-duplicates': 616 -> 616 rows (removed 0)
+2026-11-30 19:40:37,401 INFO src.cleaner: NULL counts in clean data: {'year': 1, 'mileage_km': 181, 'engine_volume_l': 8, 'posted_date': 616}
+2026-11-30 19:40:37,403 INFO src.cleaner: Cleaned: 616 -> 616 rows
+2026-11-30 19:40:37,403 INFO src.cleaner: Saved clean CSV to <repo>/data/processed/listings_clean.csv
+2026-11-30 19:40:37,403 INFO kolesa_pipeline: Clean CSV ready: <repo>/data/processed/listings_clean.csv
+2026-11-30 19:40:38,854 INFO kolesa_pipeline: === STEP 3/4 load: <repo>/data/processed/listings_clean.csv -> <repo>/data/output.db ===
+2026-11-30 19:40:38,854 INFO src.loader: Starting loader: in=<repo>/data/processed/listings_clean.csv db=<repo>/data/output.db run_id=manual__2026-11-30T14:31:10.796209+00:00
+2026-11-30 19:40:38,855 INFO src.loader: Schema applied to <repo>/data/output.db
+2026-11-30 19:40:38,856 INFO src.loader: Read 616 rows from <repo>/data/processed/listings_clean.csv
+2026-11-30 19:40:38,863 INFO src.loader: Schema applied to <repo>/data/output.db
+2026-11-30 19:40:38,863 INFO src.loader: pipeline_runs: run_id=manual__2026-11-30T14:31:10.796209+00:00 status=success
+2026-11-30 19:40:38,863 INFO src.loader: Loaded 616 rows into car_listings (303 inserted, 313 updated, 0 rejected); table now has 1237 rows
+2026-11-30 19:40:38,864 INFO kolesa_pipeline: Loaded 616 rows into car_listings
+2026-11-30 19:40:39,823 INFO kolesa_pipeline: === STEP 4/4 validate ===
+2026-11-30 19:40:39,824 INFO kolesa_pipeline: Rows loaded in this run: 616; rows in car_listings: 1237
+2026-11-30 19:40:39,824 INFO kolesa_pipeline: DB snapshot saved to <repo>/logs/db_snapshot.txt
+2026-11-30 19:40:39,825 INFO kolesa_pipeline: Pipeline finished OK: run_id=manual__2026-11-30T14:31:10.796209+00:00, scraped=616, cleaned=616, loaded=616, table total=1237

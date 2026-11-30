@@ -1,0 +1,61 @@
+Database snapshot: <repo>/data/output.db  (2026-11-30T19:40:39)
+
+-- Rows in car_listings
+SELECT COUNT(*) FROM car_listings
+COUNT(*)
+1237
+
+-- Last 5 pipeline runs
+SELECT run_id, status, rows_scraped, rows_after_cleaning, rows_loaded, rows_inserted, rows_updated, finished_at FROM pipeline_runs ORDER BY finished_at DESC LIMIT 5
+run_id | status | rows_scraped | rows_after_cleaning | rows_loaded | rows_inserted | rows_updated | finished_at
+manual__2026-11-30T14:31:10.796209+00:00 | success | 616 | 616 | 616 | 303 | 313 | 2026-11-30T19:40:38
+scheduled__2026-11-30T00:00:00+00:00 | success | 559 | 559 | 559 | 293 | 266 | 2026-11-30T19:35:53
+manual__2026-11-30T14:26:26.293061+00:00 | success | 641 | 641 | 641 | 641 | 0 | 2026-11-30T19:30:48
+
+-- Sample rows
+SELECT listing_id, brand, model, year, price_kzt, city, mileage_km, fuel_type FROM car_listings ORDER BY listing_id LIMIT 10
+listing_id | brand | model | year | price_kzt | city | mileage_km | fuel_type
+156104432 | Kia | Sportage X-Line+ | 2025 | 16490000 | Алматы | NULL | petrol
+158543000 | Land Rover | Discovery | 2014 | 16500000 | Астана | NULL | petrol
+169108274 | Toyota | Estima | 2006 | 8900000 | Алматы | 150000 | petrol
+169118311 | Mitsubishi | Montero Sport | 2000 | 3800000 | Алматы | NULL | petrol
+169523192 | Mercedes-Benz | ML 500 | 2013 | 17000000 | Алматы | 145000 | petrol
+170699604 | Honda | Civic | 2012 | 4800000 | Алматы | 280000 | petrol
+170732726 | Geely | Okavango Premium | 2025 | 11490000 | Астана | NULL | petrol
+173038135 | Toyota | RAV4 | 2017 | 12500000 | Алматы | 180000 | petrol
+174819533 | Nissan | Tiida | 2005 | 2900000 | Алматы | 150000 | petrol
+175391432 | Cadillac | Escalade | 2018 | 22000000 | Алматы | NULL | petrol
+
+-- Top 10 brands
+SELECT brand, COUNT(*) AS n, CAST(AVG(price_kzt) AS INTEGER) AS avg_price_kzt FROM car_listings GROUP BY brand ORDER BY n DESC LIMIT 10
+brand | n | avg_price_kzt
+Toyota | 218 | 13790949
+Hyundai | 111 | 10457279
+Mercedes-Benz | 87 | 16756420
+Kia | 76 | 10704342
+Lada | 72 | 2775277
+BMW | 70 | 17618698
+Lexus | 54 | 21251872
+Nissan | 50 | 5509400
+Chevrolet | 43 | 7658139
+Volkswagen | 39 | 3611153
+
+-- Listings per city (top 10)
+SELECT city, COUNT(*) AS n FROM car_listings GROUP BY city ORDER BY n DESC LIMIT 10
+city | n
+Алматы | 493
+Астана | 186
+Шымкент | 135
+Актобе | 53
+Караганда | 53
+Актау | 32
+Атырау | 29
+Усть-Каменогорск | 26
+Костанай | 24
+Тараз | 23
+
+-- New vs used
+SELECT condition, COUNT(*) AS n, CAST(AVG(price_kzt) AS INTEGER) AS avg_price_kzt FROM car_listings GROUP BY condition
+condition | n | avg_price_kzt
+new | 150 | 28173769
+used | 1087 | 11089527
