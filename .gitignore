@@ -14,3 +14,7 @@ PROJECT_CONTEXT.md
 
 .venv/
 venv/
+
+# python cache
+__pycache__/
+*.pyc
