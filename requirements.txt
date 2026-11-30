@@ -1,0 +1,6 @@
+# Role A: scraping (after install run: python -m playwright install chromium)
+playwright==1.65.2
+beautifulsoup4==4.15.0
+
+# Tests
+pytest==9.2.0
