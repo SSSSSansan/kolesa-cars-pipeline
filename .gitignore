@@ -5,6 +5,10 @@ data/processed/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
 logs/*.log
+# proof of the pipeline run is committed on purpose
+!logs/pipeline.log
+!logs/airflow_run/
+!logs/airflow_run/**
 .claude/settings.local.json
 .CLAUDE.md
 # local-only LLM context

@@ -95,7 +95,8 @@ kolesa-cars-pipeline/
 │   │   └── cars_page.html    # trimmed real results page for offline tests
 │   ├── test_scraper.py       # A: Saniya
 │   ├── test_cleaner.py       # B: Aray
-│   └── test_loader.py        # C: Aigerim
+│   ├── test_loader.py        # C: Aigerim
+│   └── test_dag.py           # C: Aigerim (skipped without Airflow)
 └── docs/
     └── screenshots/          # Airflow UI, task logs, DB queries
 ```
@@ -108,8 +109,8 @@ kolesa-cars-pipeline/
 | Browser automation | Playwright (headless Chromium) |
 | HTML parsing | BeautifulSoup4 |
 | Data cleaning | pandas — *TODO (B: Aray)* |
-| Storage | SQLite3 (`sqlite3` from the standard library) — *TODO (C: Aigerim)* |
-| Orchestration | Apache Airflow — *TODO (C: Aigerim)* |
+| Storage | SQLite3 (`sqlite3` from the standard library) |
+| Orchestration | Apache Airflow 3 (TaskFlow API; the DAG also works on Airflow 2) |
 | Tests | pytest |
 
 ## 5. Setup
@@ -208,14 +209,147 @@ Facts found while auditing a 40-page run (535 unique rows):
 
 ## 10. Database schema
 
-> **TODO (C: Aigerim):** `sql/schema.sql`, the `car_listings` and `pipeline_runs`
-> tables, how to run `src/loader.py`, example queries.
+The table creation script is [`sql/schema.sql`](sql/schema.sql). The loader
+applies it automatically (every statement uses `IF NOT EXISTS`), or by hand:
+
+```bash
+python -m src.loader --init-db          # or: sqlite3 data/output.db < sql/schema.sql
+```
+
+**Table `car_listings`** — one row per listing, primary key `listing_id`:
+
+| Column | Type | Rule |
+|---|---|---|
+| `listing_id` | TEXT **PRIMARY KEY** | Kolesa.kz ad id |
+| `url` | TEXT NOT NULL | |
+| `brand`, `model` | TEXT NOT NULL | |
+| `year` | INTEGER | `CHECK 1960..2100` |
+| `price_kzt` | INTEGER NOT NULL | `CHECK > 0` |
+| `city` | TEXT | |
+| `mileage_km` | INTEGER | `CHECK >= 0`; NULL for most new cars |
+| `engine_volume_l` | REAL | `CHECK > 0`; NULL for electric cars |
+| `fuel_type`, `transmission`, `body_type` | TEXT | English categories from the cleaner |
+| `posted_date` | TEXT | always NULL: the site shows only the "bump" date (section 8) |
+| `scraped_at` | TEXT NOT NULL | ISO datetime |
+| `condition` | TEXT | `CHECK IN ('new', 'used')` |
+| `views` | INTEGER | `CHECK >= 0` |
+| `first_loaded_at`, `last_loaded_at` | TEXT NOT NULL | set by the loader |
+
+Indexes: `brand`, `city`, `price_kzt`.
+
+**Table `pipeline_runs`** — one row per pipeline execution (proof of the run):
+`run_id` (PK, the Airflow run id), `started_at`, `finished_at`,
+`rows_scraped`, `rows_after_cleaning`, `rows_loaded`, `rows_inserted`,
+`rows_updated`, `rows_rejected`, `status` (`running` / `success` / `failed`),
+`message` (error text of a failed run).
+
+**How loading works** (`src/loader.py`):
+1. Creates `data/output.db` and the tables if they do not exist.
+2. Reads the clean CSV, converts every value to its SQL type (empty → NULL) and
+   validates it (required fields, ranges, categories). Invalid rows are skipped,
+   logged and counted in `rows_rejected`.
+3. Writes all rows in **one transaction** with an UPSERT:
+   `INSERT ... ON CONFLICT(listing_id) DO UPDATE`. A listing that already exists
+   is updated (new price, views), not duplicated, so the daily run is
+   **idempotent**: running it twice gives the same row count.
+4. Adds a row to `pipeline_runs`.
+
+```bash
+python -m src.loader                                   # data/processed/listings_clean.csv -> data/output.db
+python -m src.loader --in-path <clean.csv> --db-path <file.db>
+python -m src.loader --report                          # row counts + example queries
+```
+
+Example queries:
+
+```sql
+SELECT COUNT(*) FROM car_listings;
+SELECT * FROM car_listings LIMIT 10;
+SELECT brand, COUNT(*) AS n, CAST(AVG(price_kzt) AS INTEGER) AS avg_price
+FROM car_listings GROUP BY brand ORDER BY n DESC LIMIT 10;
+SELECT condition, COUNT(*), CAST(AVG(price_kzt) AS INTEGER) FROM car_listings GROUP BY condition;
+SELECT * FROM pipeline_runs ORDER BY finished_at DESC;
+```
 
 ## 11. How to run Airflow
 
-> **TODO (C: Aigerim):** Airflow installation, where to put `airflow_dag.py`, how
-> to trigger the DAG, schedule (at most once per 24 h), retries, where to find
-> the logs, screenshots of a successful run.
+**DAG:** `airflow_dag.py`, `dag_id = kolesa_cars_pipeline`
+
+```
+scrape  >>  clean  >>  load  >>  validate
+```
+
+| Setting | Value | Why |
+|---|---|---|
+| `schedule` | `@daily` | runs once per 24 h (never more often) |
+| `catchup` | `False` | no back-filling of missed days |
+| `max_active_runs` | `1` | two runs never write the DB at the same time |
+| `retries` / `retry_delay` | `2` / `5 min` | the site can be slow or reshuffle pages |
+| `execution_timeout` | scrape 30 min, clean/load 10 min | a hanging browser does not block the DAG |
+| `on_failure_callback` | writes `status='failed'` to `pipeline_runs` | failed runs are visible in the DB too |
+
+Tasks pass file paths through XCom: `scrape` returns the raw CSV path and row
+count, `clean` returns the clean CSV path, `load` returns the number of loaded
+rows, and `validate` fails the run if fewer than 200 rows were loaded or the
+`pipeline_runs` row is missing. `validate` also writes `logs/db_snapshot.txt`.
+All tasks log with `logging`; the same lines are appended to `logs/pipeline.log`.
+
+**Install (Linux, macOS or WSL2).** Airflow does not run natively on Windows;
+on Windows use WSL2 (`wsl --install -d Ubuntu` in an admin PowerShell, then
+reboot). Clone the repo **inside the Linux home folder** (not under `/mnt/c`):
+
+```bash
+sudo apt update && sudo apt install -y python3-venv python3-pip git
+git clone https://github.com/SSSSSansan/kolesa-cars-pipeline.git ~/kolesa-cars-pipeline
+cd ~/kolesa-cars-pipeline
+
+python3 -m venv .venv-airflow
+source .venv-airflow/bin/activate
+
+AIRFLOW_VERSION=3.4.0
+PYTHON_VERSION="$(python -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')"
+pip install "apache-airflow==${AIRFLOW_VERSION}" \
+  --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-${AIRFLOW_VERSION}/constraints-${PYTHON_VERSION}.txt"
+pip install -r requirements.txt
+python -m playwright install --with-deps chromium     # browser + Linux libraries for headless mode
+```
+
+**Register the DAG and start Airflow:**
+
+```bash
+export AIRFLOW_HOME=~/airflow
+mkdir -p "$AIRFLOW_HOME/dags"
+ln -sf "$PWD/airflow_dag.py" "$AIRFLOW_HOME/dags/kolesa_dag.py"   # symlink: the DAG finds the repo by itself
+airflow standalone
+```
+
+`airflow standalone` creates the metadata DB, starts the scheduler and the web
+UI on <http://localhost:8080> and prints the `admin` password (it is also saved
+in `$AIRFLOW_HOME/simple_auth_manager_passwords.json.generated`).
+
+**Run the DAG:**
+1. Open the UI, find `kolesa_cars_pipeline`, switch it **on** (unpause).
+2. Press **Trigger** (or in a second terminal: `airflow dags trigger kolesa_cars_pipeline`).
+3. Wait ~5–6 minutes until all four tasks are green.
+
+Quick check without the scheduler (one process, logs in the terminal):
+`airflow dags test kolesa_cars_pipeline`.
+
+**Where the logs are:**
+- Airflow UI → DAG → run → task → *Logs*;
+- on disk: `$AIRFLOW_HOME/logs/dag_id=kolesa_cars_pipeline/run_id=<run>/task_id=<task>/attempt=<n>.log`;
+- in the repo: `logs/pipeline.log` (all steps) and `logs/db_snapshot.txt`.
+
+**Saving the proof** (committed to the repo): copy the four task logs of the
+green run into `logs/airflow_run/`, and put screenshots of the green run (Grid
+view), of each task log and of a SQL query on `data/output.db` into
+`docs/screenshots/`.
+
+```bash
+RUN_DIR=$(ls -d "$AIRFLOW_HOME"/logs/dag_id=kolesa_cars_pipeline/run_id=* | tail -1)
+mkdir -p logs/airflow_run
+for t in scrape clean load validate; do cp "$RUN_DIR/task_id=$t/"attempt=*.log "logs/airflow_run/$t.log"; done
+```
 
 ## 12. Expected output
 
@@ -245,6 +379,40 @@ completed. A failed run ends with an error instead, for example:
 RuntimeError: Scraper FAILED: 20 rows < min_rows=1000 (pages ok: 1, stop reason: max_pages reached)
 ```
 
+**Database** `data/output.db` after one run (output of `python -m src.loader --report`):
+
+```text
+-- Rows in car_listings
+535
+
+-- Top 10 brands (brand | n | avg_price_kzt)
+Toyota | 67 | 19490689
+Hyundai | 54 | 10856122
+Kia | 44 | 9647027
+Zeekr | 27 | 51537037
+Chevrolet | 26 | 9546153
+...
+```
+
+A second run on the same data gives `0 inserted, 535 updated` and the table
+still has 535 rows (idempotent load).
+
+**Pipeline log of a successful DAG run** (`logs/pipeline.log`, shortened):
+
+```text
+INFO kolesa_pipeline: === STEP 1/4 scrape: https://kolesa.kz/cars/, max_pages=40 ===
+INFO src.scraper: Scraper finished OK: 535 rows, 40 pages, ...
+INFO kolesa_pipeline: Scraped 535 rows -> <repo>/data/raw/listings_<timestamp>.csv
+INFO kolesa_pipeline: === STEP 2/4 clean: <repo>/data/raw/listings_<timestamp>.csv ===
+INFO src.cleaner: Cleaned: 535 -> 535 rows
+INFO kolesa_pipeline: === STEP 3/4 load: <repo>/data/processed/listings_clean.csv -> <repo>/data/output.db ===
+INFO src.loader: Loaded 535 rows into car_listings (535 inserted, 0 updated, 0 rejected); table now has 535 rows
+INFO kolesa_pipeline: === STEP 4/4 validate ===
+INFO kolesa_pipeline: Pipeline finished OK: run_id=manual__..., scraped=535, cleaned=535, loaded=535, table total=535
+```
+
+The last line `Pipeline finished OK` appears only if all four steps succeeded.
+
 ## 13. Tests
 
 ```bash
@@ -254,6 +422,12 @@ python -m pytest tests/ -q
 The scraper tests run offline: parsing is checked on a saved, trimmed copy of a
 real results page (`tests/fixtures/cars_page.html`), and `run_scraper` is
 checked with a fake browser (success, too few rows, captcha).
+
+The loader tests use a temporary database: schema and indexes are created,
+loading twice gives the same row count, changed prices are updated, invalid
+rows are rejected, and a `pipeline_runs` row is written. `tests/test_dag.py`
+checks the DAG structure (tasks, order, `@daily`, retries); it is skipped where
+Airflow is not installed.
 
 ## 14. Team and roles
 
